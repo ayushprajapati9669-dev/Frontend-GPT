@@ -1,0 +1,39 @@
+.chat {
+      overflow-y: scroll;
+      /* background-color: red; */
+      width: 75%;
+      padding: 0.8rem;
+}
+
+.userDiv {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 1rem;
+}
+
+.GptDiv {
+      padding: 0.8rem;
+      margin-top: 1rem;
+      text-align: left;
+}
+
+.user-msg {
+      max-width: 60%;
+      background-color: rgba(157, 215, 237, 0.2);
+      border: none;
+      padding: 0.5rem;
+      border-radius: 1rem;
+      width: fit-content;
+}
+
+.hljs {
+      border-radius: 1rem !important;
+}
+
+pre {
+      white-space: pre-wrap;
+}
+
+.new-chat-msg {
+      margin-left: 10rem;
+}

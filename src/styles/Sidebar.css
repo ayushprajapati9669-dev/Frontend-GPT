@@ -1,0 +1,170 @@
+.sidebar {
+      height: 100vh;
+      background-color: white;
+      width: 22rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+
+}
+
+.logo {
+      margin: 10px 20px;
+      padding: 10px;
+      display: flex;
+      justify-content: space-between;
+
+      align-items: center;
+}
+
+.search-logo {
+      color: rgba(0, 0, 0, 0.5);
+      font-size: 1.5rem;
+
+}
+
+.logo span {
+      font-size: 1.5rem;
+      font-weight: bold;
+}
+
+.logo img {
+      height: 1.7rem;
+      width: 1.5rem;
+
+      object-fit: cover;
+
+}
+
+.logo div {
+      display: flex;
+      justify-content: space-between;
+      width: 6rem;
+      align-items: center;
+
+}
+
+.new-chat-btn {
+      margin: 10px 20px;
+      padding: 10px;
+      display: flex;
+      justify-content: flex-start;
+      align-items: center;
+      background-color: transparent;
+      border: none;
+}
+
+.new-chat-btn span {
+      font-size: 1.2rem;
+
+}
+
+.new-chat {
+      margin-left: 1rem;
+}
+
+.new-chat-btn span i {
+      font-size: 1.2rem;
+}
+
+.new-chat-btn:hover {
+      background-color: rgba(0, 0, 0, 0.07);
+      border-radius: 10px;
+      cursor: pointer;
+}
+
+.history {
+      height: 100%;
+      margin: 10px 15px;
+      padding: 10px;
+      overflow-y: scroll;
+}
+
+.history li {
+      padding: 0.8rem 0;
+      margin: 0.5rem 0;
+      list-style-type: none;
+      border: none;
+      padding-left: 0.5rem;
+      position: relative;
+}
+
+.history li:hover {
+      background-color: rgba(0, 0, 0, 0.07);
+      border-radius: 0.8rem;
+      cursor: pointer;
+
+}
+
+.sign {
+      margin: 10px 20px;
+      padding: 20px 10px 10px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+}
+
+.sign:hover {
+      background-color: rgba(0, 0, 0, 0.07);
+      border-radius: 0.8rem;
+      cursor: pointer;
+}
+
+.sign .circle {
+      height: 2rem;
+      width: 2rem;
+      border-radius: 50%;
+      background-color: rgb(131, 197, 223);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+
+}
+
+.user-name {
+      width: 60%;
+      display: flex;
+      justify-content: space-between;
+}
+
+.user-info {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+}
+
+.info {
+      border-top: 1px solid rgba(0, 0, 0, 0.09);
+      ;
+      padding: 2px;
+
+}
+
+.upgrade-btn {
+      padding: 0.5rem 0.5rem;
+      border-radius: 1rem;
+      font-weight: 600;
+      font-size: 1rem;
+      background-color: transparent;
+      border: solid 1px rgba(0, 0, 0, 0.3);
+
+}
+
+.upgrade-btn:hover {
+      cursor: pointer;
+}
+
+.fa-trash {
+      position: absolute;
+      right: 0;
+      top: 1rem;
+      opacity: 0;
+}
+
+.history li:hover .fa-trash {
+      opacity: 1;
+}
+
+.fa-trash:hover {
+      color: red;
+}
