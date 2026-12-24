@@ -33,11 +33,12 @@ export default function ChatWindow() {
       }),
     };
     try {
-      let response = await fetch("http://localhost:3000/api/chat", options);
+      let response = await fetch("http://ec2-32-237-103-154.ap-southeast-2.compute.amazonaws.com:3000/api/chat", options);
       let data = await response.json();
       console.log(data);
       if (data.thread) {
-        // re-rendering of threads so current thread title is appearing on sidebar
+        // re-rendering of 
+        // threads so current thread title is appearing on sidebar
         setAllThreads((prev) => {
           // prevent duplicate
           let alreadyExist = prev.some(

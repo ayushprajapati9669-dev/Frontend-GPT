@@ -17,15 +17,11 @@ export default function Sidebar() {
   } = useContext(MyContext);
   const getAllThreads = async () => {
     try {
-      let response = await fetch("http://localhost:3000/api/thread");
+      let response = await fetch(
+        "http://ec2-32-237-103-154.ap-southeast-2.compute.amazonaws.com:3000/api/thread",
+      );
       let data = await response.json();
-      //console.log(data);
-      let filteredData = data.map((thread) => ({
-        threadId: thread.threadId,
-        title: thread.title,
-      }));
-      setAllThreads(filteredData);
-      console.log(allThreads);
+      setAllThreads(data);
     } catch (err) {
       console.log("error in getAllThreads()=", err);
     }
@@ -44,7 +40,7 @@ export default function Sidebar() {
     setCurrentThreadId(newThreadId);
     try {
       let response = await fetch(
-        `http://localhost:3000/api/thread/${newThreadId}`,
+        `http://ec2-32-237-103-154.ap-southeast-2.compute.amazonaws.com:3000/api/thread/${newThreadId}`,
       );
       let data = await response.json();
       setPrevChats(data);
@@ -59,7 +55,7 @@ export default function Sidebar() {
 
     try {
       const response = await fetch(
-        `http://localhost:3000/api/thread/${threadId}`,
+        `http://ec2-32-237-103-154.ap-southeast-2.compute.amazonaws.com:3000/api/thread/${threadId}`,
         {
           method: "DELETE",
         },
