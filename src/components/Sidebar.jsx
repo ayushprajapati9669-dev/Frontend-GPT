@@ -40,7 +40,7 @@ export default function Sidebar() {
     setCurrentThreadId(newThreadId);
     try {
       let response = await fetch(
-        `http://mygptfrontend.duckdns.org:3000/api/thread/${newThreadId}`,
+        `http://ec2-32-237-103-154.ap-southeast-2.compute.amazonaws.com:3000/api/thread/${newThreadId}`,
       );
       let data = await response.json();
       setPrevChats(data);
@@ -55,7 +55,7 @@ export default function Sidebar() {
 
     try {
       const response = await fetch(
-        `http://mygptfrontend.duckdns.org:3000/api/thread/${threadId}`,
+        `http://ec2-32-237-103-154.ap-southeast-2.compute.amazonaws.com:3000/api/thread/${threadId}`,
         {
           method: "DELETE",
         },
