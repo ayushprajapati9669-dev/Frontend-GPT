@@ -48,7 +48,8 @@ export default function Chat() {
     <div className="chat">
       {newChat && (
         <h1 className="new-chat-msg">
-          &nbsp; &nbsp; &nbsp; &nbsp;Start a new chat !
+          &nbsp; &nbsp; &nbsp; &nbsp;Start a new chat ! with SigmaGPT &nbsp;
+          &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;
         </h1>
       )}
 
