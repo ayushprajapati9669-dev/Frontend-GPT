@@ -10,7 +10,7 @@ function App() {
   let [currentThreadId, setCurrentThreadId] = useState(uuidv4());
   let [prevChats, setPrevChats] = useState([]); // stores all chats of current thread
   let [newChat, setNewChat] = useState(true);
-  let [error, setError] = useState(false);
+  let [error, setError] = useState(null);
   let [allThreads, setAllThreads] = useState([]);
 
   const providerValues = {
@@ -32,8 +32,8 @@ function App() {
   return (
     <div className="app">
       <MyContext.Provider value={providerValues}>
-        <Sidebar></Sidebar>
-        <ChatWindow></ChatWindow>
+        <Sidebar />
+        <ChatWindow />
       </MyContext.Provider>
     </div>
   );

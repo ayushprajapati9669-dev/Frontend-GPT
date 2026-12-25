@@ -1,8 +1,15 @@
 import "../styles/Sidebar.css";
 import sidebarLogo from "../assets/sidebar.png";
 import { MyContext } from "../MyContext";
-import { useContext, useEffect } from "react";
+import { useContext, useEffect, useState } from "react";
 import { v4 as uuidv4 } from "uuid";
+import Alert from "@mui/material/Alert";
+import {
+  deleteThread as deleteThreadRequest,
+  fetchThreadMessages,
+  fetchThreads,
+} from "../api/threadApi";
+
 export default function Sidebar() {
   const {
     allThreads,
@@ -12,60 +19,77 @@ export default function Sidebar() {
     setPrompt,
     setReply,
     setPrevChats,
-    prevChats,
     currentThreadId,
+    setError,
   } = useContext(MyContext);
-  const getAllThreads = async () => {
-    try {
-      let response = await fetch("/api/thread");
-      let data = await response.json();
-      setAllThreads(data);
-    } catch (err) {
-      console.log("error in getAllThreads()=", err);
-    }
-  };
+  const [threadsLoading, setThreadsLoading] = useState(true);
+  const [messagesLoading, setMessagesLoading] = useState(false);
+  const [sidebarError, setSidebarError] = useState(null);
+
   useEffect(() => {
-    getAllThreads();
-  }, []);
+    let active = true;
+    fetchThreads()
+      .then((threads) => {
+        if (active) {
+          setAllThreads(threads);
+          setSidebarError(null);
+        }
+      })
+      .catch((err) => {
+        if (active) setSidebarError(err.message);
+      })
+      .finally(() => {
+        if (active) setThreadsLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [setAllThreads]);
+
   const getNewChat = () => {
     setNewChat(true);
     setPrompt("");
     setReply(null);
+    setError(null);
     setPrevChats([]);
     setCurrentThreadId(uuidv4());
+    setSidebarError(null);
   };
+
   const changeThread = async (newThreadId) => {
-    setCurrentThreadId(newThreadId);
+    setMessagesLoading(true);
+    setSidebarError(null);
     try {
-      let response = await fetch(`/api/thread/${newThreadId}`);
-      let data = await response.json();
-      setPrevChats(data);
+      const messages = await fetchThreadMessages(newThreadId);
+      setCurrentThreadId(newThreadId);
+      setPrevChats(messages);
       setNewChat(false);
       setReply(null);
+      setPrompt("");
+      setError(null);
     } catch (err) {
-      console.log("error in getAllMessage()", err);
+      setSidebarError(err.message);
+    } finally {
+      setMessagesLoading(false);
     }
   };
-  const deleteThread = async (threadId) => {
-    setCurrentThreadId(threadId);
 
+  const deleteThread = async (threadId) => {
+    setSidebarError(null);
     try {
-      const response = await fetch(`/api/thread/${threadId}`, {
-        method: "DELETE",
-      });
-      setPrevChats([]);
-      let data = await response.json();
-      console.log(data);
-      setAllThreads((prev) =>
-        prev.filter((thread) => thread.threadId != threadId),
+      await deleteThreadRequest(threadId);
+      setAllThreads((threads) =>
+        threads.filter((thread) => thread.threadId !== threadId),
       );
       if (threadId === currentThreadId) {
         getNewChat();
       }
     } catch (err) {
-      console.log("error in deleteThread()=", err);
+      setSidebarError(err.message);
     }
   };
+
   return (
     <div className="sidebar">
       <div className="logo">
@@ -85,20 +109,45 @@ export default function Sidebar() {
         <span className="new-chat"> New chat</span>
       </button>
       <ul className="history">
-        {allThreads?.map((thread, idx) => (
-          <li key={idx} onClick={() => changeThread(thread.threadId)}>
-            {thread.title}
+        {threadsLoading && <li>Loading chats...</li>}
+        {!threadsLoading && allThreads.length === 0 && !sidebarError && (
+          <li>No previous chats</li>
+        )}
+        {allThreads.map((thread) => (
+          <li
+            key={thread.threadId}
+            onClick={() => {
+              if (!messagesLoading) void changeThread(thread.threadId);
+            }}
+            aria-busy={messagesLoading}
+          >
+            <span>{thread.title}</span>
 
             <i
               className="fa-solid fa-trash"
+              role="button"
+              aria-label={`Delete ${thread.title}`}
+              tabIndex={0}
               onClick={(e) => {
                 e.stopPropagation(); //stop event bubbling
-                deleteThread(thread.threadId);
+                void deleteThread(thread.threadId);
+              }}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  void deleteThread(thread.threadId);
+                }
               }}
             ></i>
           </li>
         ))}
       </ul>
+      {sidebarError && (
+        <Alert severity="error" role="alert">
+          {sidebarError}
+        </Alert>
+      )}
+      {messagesLoading && <p role="status">Loading chat...</p>}
       <div className="info">
         <div className="sign">
           <div className="user-name">

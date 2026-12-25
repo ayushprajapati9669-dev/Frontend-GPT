@@ -2,86 +2,55 @@ import "../styles/ChatWindow.css";
 import upgradeIconImage from "../assets/Google-gemini-icon.svg.webp";
 import Chat from "./Chat.jsx";
 import { MyContext } from "../MyContext.jsx";
-import { useContext, useState, useEffect } from "react";
+import { useContext, useLayoutEffect, useRef, useState } from "react";
 import { ScaleLoader } from "react-spinners";
+import { sendChatMessage } from "../api/threadApi";
+
 export default function ChatWindow() {
   let {
     prompt,
     setPrompt,
-    reply,
     setReply,
     currentThreadId,
-    setCurrentThreadId,
-    prevChats,
     setPrevChats,
-    error,
     setError,
     setAllThreads,
   } = useContext(MyContext);
-  let [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const currentThreadIdRef = useRef(currentThreadId);
+  useLayoutEffect(() => {
+    currentThreadIdRef.current = currentThreadId;
+  }, [currentThreadId]);
 
-  let getReply = async () => {
+  const getReply = async () => {
+    const message = prompt.trim();
+    if (!message || loading) return;
+
+    const requestThreadId = currentThreadId;
+    setError(null);
     setLoading(true);
-    const options = {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        message: prompt,
-        threadId: currentThreadId,
-      }),
-    };
     try {
-      let response = await fetch("/api/chat", options);
-      let data = await response.json();
-      console.log(data);
-      if (data.thread) {
-        // re-rendering of 
-        // threads so current thread title is appearing on sidebar
-        setAllThreads((prev) => {
-          // prevent duplicate
-          let alreadyExist = prev.some(
-            (thread) => thread.threadId === data.thread.threadId,
-          );
+      const data = await sendChatMessage(requestThreadId, message);
+      if (currentThreadIdRef.current !== requestThreadId) return;
 
-          if (alreadyExist) {
-            return prev;
-          }
-          return [
-            ...prev,
-            { threadId: data.thread.threadId, title: data.thread.title },
-          ];
-        });
-      }
-      if (!data.reply) {
-        setError(true);
-        setLoading(false);
-
-        return;
-      }
+      setAllThreads((threads) => [
+        data.thread,
+        ...threads.filter((thread) => thread.threadId !== data.thread.threadId),
+      ]);
+      setPrevChats((messages) => [
+        ...messages,
+        { role: "user", content: message },
+        { role: "assistant", content: data.reply },
+      ]);
       setReply(data.reply);
-      setLoading(false);
+      setPrompt("");
     } catch (err) {
-      console.log("error in getReply()=", err);
+      setError(err.message);
+    } finally {
+      setLoading(false);
     }
   };
-  useEffect(() => {
-    if (prompt && reply) {
-      setPrevChats((prevChats) => [
-        ...prevChats,
-        {
-          role: "user",
-          content: prompt,
-        },
-        {
-          role: "assistant",
-          content: reply,
-        },
-      ]);
-    }
-    setPrompt("");
-  }, [reply]);
+
   return (
     <div className="chat-window">
       <div className="navbar">
@@ -118,6 +87,9 @@ export default function ChatWindow() {
             placeholder="ask something"
             value={prompt}
             onChange={(e) => setPrompt(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") void getReply();
+            }}
           ></input>
 
           <button className="brain-icon">
@@ -127,7 +99,12 @@ export default function ChatWindow() {
             <span>Think</span>
           </button>
 
-          <button className="send-icon" onClick={getReply}>
+          <button
+            className="send-icon"
+            onClick={() => void getReply()}
+            disabled={loading || !prompt.trim()}
+            aria-label="Send message"
+          >
             <span>
               <i className="fa-solid fa-paper-plane"></i>
             </span>
