@@ -33,11 +33,14 @@ export default function ChatWindow() {
       }),
     };
     try {
-      let response = await fetch("http://ec2-32-237-103-154.ap-southeast-2.compute.amazonaws.com:3000/api/chat", options);
+      let response = await fetch(
+        "http://mygptfrontend.duckdns.org:3000/api/chat",
+        options,
+      );
       let data = await response.json();
       console.log(data);
       if (data.thread) {
-        // re-rendering of 
+        // re-rendering of
         // threads so current thread title is appearing on sidebar
         setAllThreads((prev) => {
           // prevent duplicate
