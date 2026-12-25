@@ -33,7 +33,7 @@ export default function ChatWindow() {
       }),
     };
     try {
-      let response = await fetch("http://ec2-32-237-103-154.ap-southeast-2.compute.amazonaws.com:3000/api/chat", options);
+      let response = await fetch("/api/chat", options);
       let data = await response.json();
       console.log(data);
       if (data.thread) {
